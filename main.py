@@ -7,8 +7,10 @@ from tools import TOOLS
 from router import choose_route
 
 models = {
-    "simple": ChatOllama(model="qwen3.5:0.8b", temperature=0.5, num_ctx=8192),
-    "complex": ChatOllama(model="qwen3.5:4b", temperature=0.5, num_ctx=8192),
+    "simple": ChatOllama(model="qwen3.5:0.8b", temperature=0.5),
+    "medium": ChatOllama(model="gemma3:4b", temperature=0.5),
+    "complex": ChatOllama(model="gemma3:12b", temperature=0.5),
+    "uncensored": ChatOllama(model="huihui_ai/qwen3.5-abliterated:9b", temperature=0.5),
 }
 cached_route = lru_cache(maxsize=128)(choose_route)
 
