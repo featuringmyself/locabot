@@ -92,3 +92,31 @@ def open_application(application: str):
         check=True,
     )
     return f"Application {application} opened"
+
+
+@tool
+def close_application(application: str):
+    """
+    Close a given application on the computer via osascript.
+    """
+    subprocess.run(
+        ["osascript", "-e", f'tell application "{application}" to quit'],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return f"Application {application} closed"
+
+
+@tool
+def open_url(url: str):
+    """
+    Open a given url on the computer via osascript.
+    """
+    subprocess.run(
+        ["osascript", "-e", f'open location "{url}"'],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return f"URL {url} opened"
