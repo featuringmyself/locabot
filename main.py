@@ -1,5 +1,6 @@
 from langchain_core.messages import AIMessage
 from langchain_core.tools import tool
+from langchain.agents import create_agent
 from langchain_ollama import ChatOllama
 import subprocess
 
@@ -22,28 +23,29 @@ def volume_change(level: int):
     return f"Volume set to {level}%"
 
 
-
-llm = ChatOllama(
-    model="qwen3.5:0.8b",
-    temperature=0,
-    validate_model_on_init=True,
-).bind_tools([volume_change])
-
-messages = [
-    (
-        "system",
-        "You are a helpful assistant that can answer questions and help with tasks."
-    ),
-    ("user", "Set the volume to 0%")
-]
-
-response = llm.invoke(messages)
-
-if isinstance(response, AIMessage) and response.tool_calls:
-    for call in response.tool_calls:
-        result = volume_change.invoke(call["args"])
-        print(result)
+@tool
+def get_volume():
+    """
+    Get the current volume of the computer.
+    """
+    volume = subprocess.run(
+        ["osascript", "-e", "output volume of (get volume settings)"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return volume.stdout
 
 
+agent = create_agent(
+    model=ChatOllama(model="qwen3.5:0.8b", temperature = 0.5),
+    tools=[volume_change, get_volume],
+    debug=True,
+    system_prompt="You are a helpful assistant that can answer questions and help with tasks."
+)
+
+messages = {"messages": [{"role": "user", "content": "Turn the volume down a bit"}]}
+
+response = agent.invoke(messages, config={"recursion_limit": 10})
 
 # print(response)
