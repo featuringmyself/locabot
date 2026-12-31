@@ -1,122 +1,24 @@
-from langchain_core.tools import tool
+
+
 import subprocess
 
 
-@tool
-def volume_change(level: int):
+def run(*cmd: str, stdin: str | None = None) -> str:
     """
-    Set the volume to a given level via osascript.
+    Run a command and return the output.
     """
+    try:
+        r = subprocess.run(cmd, input=stdin, capture_output=True, text=True, check=True, timeout=20)
+    except subprocess.TimeoutExpired:
+        return "ERROR: command timed out"
 
-    level = max(0, min(level, 100))
-    change = subprocess.run(
-                ["osascript", "-e", f"set volume output volume {level}"],
-                capture_output=True,
-                text=True,
-                check=True,
-            )
-    print(change.stdout)
+    if r.returncode != 0:
+        return f"ERROR: command failed with return code {r.returncode}"
 
-    return f"Volume set to {level}%"
+    return r.stdout or "OK"
 
+def osa (script: str, *args: str) -> str:
+    """Run Applesscirpt. Values go in as argv"""
 
-@tool
-def get_volume():
-    """
-    Get the current volume of the computer via osascript.
-    """
-    volume = subprocess.run(
-        ["osascript", "-e", "output volume of (get volume settings)"],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return volume.stdout
-
-
-
-# wont work without necessary permissions
-@tool
-def increase_brightness():
-    """
-    Increase the brightness of the screen via osascript.
-    """
+    return run ("osascript", "-e", "on run argv", "-e", script, "-e", "end run", *args)
     
-    subprocess.run(
-        ["osascript", "-e", 'tell application "System Events" to key code 144'],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return f"Brightness increased"
-
-
-# wont work without necessary permissions
-@tool 
-def decrease_brightness():
-    """
-    Decrease the brightness of the screen via osascript.
-    """
-    
-    subprocess.run(
-        ["osascript", "-e", "'tell application \"System Events\" to key code 145'"],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return f"Brightness decreased"
-
-
-@tool
-def list_all_applications():
-    """
-    List all applications on the computer via osascript.
-    """
-    applications = subprocess.run(
-        ["osascript", "-e", "do shell script \"system_profiler SPApplicationsDataType\""],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return applications.stdout
-
-@tool 
-def open_application(application: str):
-    """
-    Open a given application on the computer via osascript.
-    """
-    subprocess.run(
-        ["osascript", "-e", f'tell application "{application}" to activate'],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return f"Application {application} opened"
-
-
-@tool
-def close_application(application: str):
-    """
-    Close a given application on the computer via osascript.
-    """
-    subprocess.run(
-        ["osascript", "-e", f'tell application "{application}" to quit'],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return f"Application {application} closed"
-
-
-@tool
-def open_url(url: str):
-    """
-    Open a given url on the computer via osascript.
-    """
-    subprocess.run(
-        ["osascript", "-e", f'open location "{url}"'],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return f"URL {url} opened"

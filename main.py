@@ -11,7 +11,7 @@ agent = create_agent(
     system_prompt="You are a helpful assistant that can answer questions and help with tasks."
 )
 
-messages = {"messages": [{"role": "user", "content": "Open Youtube"}]}
+messages = {"messages": [{"role": "user", "content": "Open fYoutube"}]}
 
 response = agent.invoke(messages, config={"recursion_limit": 10})
 
