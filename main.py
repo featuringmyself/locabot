@@ -1,40 +1,7 @@
-from langchain_core.messages import AIMessage
-from langchain_core.tools import tool
 from langchain.agents import create_agent
 from langchain_ollama import ChatOllama
-import subprocess
+from tools import volume_change, get_volume
 
-
-@tool
-def volume_change(level: int):
-    """
-    Set the volume to a given level.
-    """
-
-    level = max(0, min(level, 100))
-    change = subprocess.run(
-                ["osascript", "-e", f"set volume output volume {level}"],
-                capture_output=True,
-                text=True,
-                check=True,
-            )
-    print(change.stdout)
-
-    return f"Volume set to {level}%"
-
-
-@tool
-def get_volume():
-    """
-    Get the current volume of the computer.
-    """
-    volume = subprocess.run(
-        ["osascript", "-e", "output volume of (get volume settings)"],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return volume.stdout
 
 
 agent = create_agent(
