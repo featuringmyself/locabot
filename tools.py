@@ -4,31 +4,23 @@ import time
 from pathlib import Path
 from typing import Literal
 
-from langchain.agents import create_agent
 from langchain_core.tools import tool
-from langchain_ollama import ChatOllama
 
 
 def run(*cmd: str, stdin: str | None = None) -> str:
-    """
-    Run a command and return the output.
-    """
+    """Run a command. Errors come back as text so the agent can react."""
     try:
-        r = subprocess.run(cmd, input=stdin, capture_output=True, text=True, check=True, timeout=20)
+        r = subprocess.run(cmd, input=stdin, capture_output=True, text=True, timeout=20)
     except subprocess.TimeoutExpired:
         return "ERROR: command timed out"
-
     if r.returncode != 0:
-        return f"ERROR: command failed with return code {r.returncode}"
-
-    return r.stdout or "OK"
-
-def osa (script: str, *args: str) -> str:
-    """Run Applesscirpt. Values go in as argv"""
-
-    return run ("osascript", "-e", "on run argv", "-e", script, "-e", "end run", *args)
+        return f"ERROR: {r.stderr.strip()}"
+    return r.stdout.strip() or "OK"
 
 
+def osa(script: str, *args: str) -> str:
+    """Run AppleScript. Values go in as argv, never pasted into the script."""
+    return run("osascript", "-e", "on run argv", "-e", script, "-e", "end run", *args)
 
 
 # Sound
@@ -153,3 +145,11 @@ def set_clipboard(text: str) -> str:
 def show_notification(message: str) -> str:
     """Show a desktop notification."""
     return osa('display notification (item 1 of argv) with title "Agent"', message)
+
+
+TOOLS = [
+    get_sound_settings, set_volume, set_mute, control_media,
+    change_brightness, set_dark_mode, sleep_display, take_screenshot,
+    list_applications, open_application, quit_application, open_url,
+    get_battery, set_wifi, get_clipboard, set_clipboard, show_notification,
+]
