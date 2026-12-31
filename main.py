@@ -5,11 +5,16 @@ import subprocess
 
 @tool
 def volume_change(level: int):
-    level = max(0, min(level, 100))
+    """
+    Set the volume to a given level.
+    """
 
+    level = max(0, min(level, 100))
     subprocess.run(["osascript", f"set volume output volume {level}"], check=True)
 
     return f"Volume set to {level}%"
+
+
 
 llm = ChatOllama(
     model="gemma3:4b",
